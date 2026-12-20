@@ -1,11 +1,13 @@
 Parallel Robotic Gripper with Z-Axis Lift: Design, Calculations and Motion Planning
 Project Description
-Type: Mechanical design study combined with Python calculation and motion planning Mechanism: Parallel two-jaw gripper (rack and pinion) on a lead-screw Z axis Manufacturing method: 3D printing (PETG body, TPU pads) Language: Python 3 (standard library only, no installs needed) Status: Design and calculations completed. Physical prototype not built yet.
-
+Type: Mechanical design study combined with Python calculation and motion planning
+Mechanism: Parallel two-jaw gripper (rack and pinion) on a lead-screw Z axis
+Manufacturing method: 3D printing (PETG body, TPU pads)
+Language: Python 3 (standard library only, no installs needed)
+Status: Design and calculations completed. Physical prototype not built yet.
 This project documents how I designed a simple industrial-style parallel gripper that can open, close, move up and move down, and how I used Python to check that the design is strong enough before building anything.
-
-Honesty note: Every number in this report comes from the Python scripts in this document and from typical (datasheet-style) material values that I assumed. Nothing here is a measurement from a physical test. The pictures are AI-generated conceptual illustrations of the design, not CAD output.
-
+> **Honesty note:** Every number in this report comes from the Python scripts in this document and from typical (datasheet-style) material values that I assumed. Nothing here is a measurement from a physical test. The pictures are AI-generated conceptual illustrations of the design, not CAD output.
+---
 Contents
 Goal and Scope
 Design Decisions
@@ -21,21 +23,20 @@ Problems I Hit and How I Solved Them
 Limitations
 Next Steps
 How to Run the Code
+---
 1. Goal and Scope
 I wanted a project that sits between mechanical engineering and computer engineering. A gripper is a good example because the mechanical side (forces, stress, materials, tolerances) decides what the software is allowed to command, and the software side (angles, steps, limits) decides how the mechanism is actually used.
-
 The gripper must:
-
 open and close with parallel jaws,
 move up and down on a vertical axis,
 hold three different objects without slipping,
 stay inside the strength limits of 3D-printed plastic.
 I kept the first version deliberately simple: no sensors, no force control, no feedback loop. The mechanism is controlled open-loop.
-
-Full assembly of the parallel gripper on its Z axis
-
-Figure 1: Conceptual view of the complete gripper and Z-axis assembly (AI-generated illustration).
-
+<p>
+<img src="images/09-full-assembly-isometric.png" alt="Full assembly of the parallel gripper on its Z axis" width="800">
+</p>
+<p><em>Figure 1: Conceptual view of the complete gripper and Z-axis assembly (AI-generated illustration).</em></p>
+---
 2. Design Decisions
 Question	My choice	Reason
 Gripper type	Parallel, two jaws	Jaws stay parallel to the object, which is typical for industrial grippers and simple to analyze
@@ -50,10 +51,11 @@ Object	Size	Mass
 Steel cube	30 mm edge	about 212 g
 Aluminium cylinder	25 mm diameter, 40 mm long	about 53 g
 Ball bearing 6201	32 mm outer diameter	about 37 g (typical value)
-The three test objects
-
-Figure 2: The three test objects (AI-generated illustration).
-
+<p>
+<img src="images/05-test-objects-drawing.png" alt="The three test objects" width="800">
+</p>
+<p><em>Figure 2: The three test objects (AI-generated illustration).</em></p>
+---
 3. Parts List
 Part	Role	Notes
 MG996R-class servo	Opens and closes the jaws	Stall torque about 10 kgf·cm at 6 V (typical datasheet value)
@@ -67,111 +69,113 @@ T8 lead screw and nut	Converts rotation to vertical motion	8 mm lead
 Stepper driver (A4988 type)	Drives the stepper	1/16 microstepping
 Raspberry Pi Pico (or similar)	Future controller	Not used in this report
 6 V and 12 V power supplies	Servo and stepper	Separate supplies recommended
-Exploded view of the gripper
-
-Figure 3: Exploded view of the gripper head (AI-generated illustration).
-
+<p>
+<img src="images/01-gripper-exploded-view.png" alt="Exploded view of the gripper" width="800">
+</p>
+<p><em>Figure 3: Exploded view of the gripper head (AI-generated illustration).</em></p>
 Planned electronics and test bench
 The electronics are simple because there are no sensors. A microcontroller sends an angle to the servo and step pulses to the stepper driver. The servo and the stepper use separate power supplies with a common ground, so the stepper does not cause voltage dips that reset the controller.
-
-Planned electronics test bench
-
-Figure 3b: Planned test bench layout (AI-generated illustration).
-
-Wiring diagram
-
-Figure 3c: Conceptual wiring diagram (AI-generated illustration; check against the real datasheets before wiring anything).
-
+<p>
+<img src="images/10-electronics-test-bench.png" alt="Planned electronics test bench" width="800">
+</p>
+<p><em>Figure 3b: Planned test bench layout (AI-generated illustration).</em></p>
+<p>
+<img src="images/11-wiring-diagram.png" alt="Wiring diagram" width="800">
+</p>
+<p><em>Figure 3c: Conceptual wiring diagram (AI-generated illustration; check against the real datasheets before wiring anything).</em></p>
+---
 4. Step 1: Kinematics
 The servo turns a pinion. The pinion sits between two racks, so when it rotates, one rack moves left and the other moves right by the same distance.
-
-For a pinion with module m and z teeth, the pitch radius is:
-
+For a pinion with module `m` and `z` teeth, the pitch radius is:
+```text
 r = m * z / 2 = 1.5 * 16 / 2 = 12 mm
-If the pinion turns by an angle theta (in radians), one rack moves r * theta, so the total change in jaw gap is 2 * r * theta.
-
-Rack and pinion detail
-
-Figure 4: Rack and pinion drive, one pinion and two racks (AI-generated illustration).
-
+```
+If the pinion turns by an angle `theta` (in radians), one rack moves `r * theta`, so the total change in jaw gap is `2 * r * theta`.
+<p>
+<img src="images/03-rack-pinion-detail-exploded.png" alt="Rack and pinion detail" width="800">
+</p>
+<p><em>Figure 4: Rack and pinion drive, one pinion and two racks (AI-generated illustration).</em></p>
 The usable servo range of 160 degrees gives a maximum total jaw travel of 67.0 mm. With the 6 mm gap between the pads at zero angle, the maximum opening is about 73 mm, which is enough for all three test objects (largest is 32 mm).
-
-Jaws open and closed
-
-Figure 5: Fully open and closed jaw positions (AI-generated illustration).
-
+<p>
+<img src="images/13-open-close-positions.png" alt="Jaws open and closed" width="800">
+</p>
+<p><em>Figure 5: Fully open and closed jaw positions (AI-generated illustration).</em></p>
+---
 5. Step 2: Torque and Gripping Force
 I do not trust the stall torque of a hobby servo. In real use I only allow 50 % of it. I also assume the printed rack and pinion is 85 % efficient.
-
+```text
 T_usable = 0.981 N·m * 0.5 = 0.490 N·m
 F_grip   = T_usable * efficiency / r = 0.490 * 0.85 / 0.012 = 34.7 N per jaw
+```
 Because the pinion is balanced between two racks, both jaws push on the object with the same force.
-
-Free body diagram of the grip
-
-Figure 6: Forces on a gripped object (AI-generated conceptual illustration).
-
+<p>
+<img src="images/06-free-body-grip-diagram.png" alt="Free body diagram of the grip" width="800">
+</p>
+<p><em>Figure 6: Forces on a gripped object (AI-generated conceptual illustration).</em></p>
+---
 6. Step 3: Friction and Slip Check
 The object is held only by friction. Two pads press on it, so the friction force is:
-
+```text
 F_friction = 2 * mu * F_grip
+```
 The object must not slip while the Z axis accelerates upward, so the load I check is the weight plus the acceleration (assumed 2 m/s²):
-
+```text
 F_load = m * (g + a)
 Safety factor = F_friction / F_load
+```
 I compared bare PETG (assumed friction coefficient 0.30) with a TPU pad (assumed 0.60). These friction coefficients are typical assumed values, not measured.
-
 Object	Mass (g)	Safety factor, bare PETG	Safety factor, TPU pad
 Steel cube 30 mm	212	8.3	16.7
 Aluminium cylinder D25	53	33.3	66.6
 Ball bearing 6201	37	47.7	95.4
 Even the heaviest object has a large margin. I still chose TPU pads because the real friction coefficient of printed plastic on metal is uncertain, and a softer pad also protects the object surface.
-
-Finger with TPU pad
-
-Figure 7: Finger with replaceable TPU pad (AI-generated illustration).
-
+<p>
+<img src="images/04-finger-and-tpu-pad-drawing.png" alt="Finger with TPU pad" width="800">
+</p>
+<p><em>Figure 7: Finger with replaceable TPU pad (AI-generated illustration).</em></p>
+---
 7. Step 4: Stress Analysis and Factor of Safety
 Finger as a cantilever beam
 The finger is a beam fixed at the rack and loaded at the tip by the grip force. This is the worst case.
-
+```text
 Bending moment  M = F * L              = 34.7 * 50   = 1737 N·mm
 Section modulus Z = b * t^2 / 6
 Stress          sigma = M / Z
+```
 Material strength
 Printed PETG has a nominal tensile yield of about 45 MPa, but printed parts are weaker between layers. I applied a knock-down factor of 0.6:
-
+```text
 Allowable stress = 45 MPa * 0.6 = 27 MPa
+```
 Design	Thickness	Section modulus	Stress	Factor of safety	Result
 First design	6 mm	60.0 mm³	29.0 MPa	0.93	FAIL
 Revised design	8 mm	106.7 mm³	16.3 MPa	1.66	PASS
 The first finger I drew would have failed under the grip force the servo can produce. Making it 8 mm thick (a 33 % increase) reduced the stress by almost half, because stress depends on the thickness squared.
-
-Finger bending stress concept
-
-Figure 8: Conceptual comparison of the 6 mm and 8 mm finger (AI-generated illustration, not an FEA result).
-
+<p>
+<img src="images/07-finger-bending-concept.png" alt="Finger bending stress concept" width="800">
+</p>
+<p><em>Figure 8: Conceptual comparison of the 6 mm and 8 mm finger (AI-generated illustration, not an FEA result).</em></p>
 Rack and pinion teeth
 I checked the teeth with the Lewis bending equation:
-
+```text
 sigma_tooth = F_t / (b * m * Y) = 34.7 / (10 * 1.5 * 0.296) = 7.8 MPa
 Factor of safety = 27 / 7.8 = 3.45
-The teeth have more margin than the fingers. The Lewis form factor Y = 0.296 is interpolated for 16 teeth and a 20 degree pressure angle.
-
+```
+The teeth have more margin than the fingers. The Lewis form factor `Y = 0.296` is interpolated for 16 teeth and a 20 degree pressure angle.
+---
 8. Step 5: The Z Axis
 The gripper head rides on two smooth rods and is moved by a T8 lead screw (8 mm of travel per revolution).
-
-Z axis exploded view
-
-Figure 9: Z-axis lift with stepper, lead screw, guide rods and carriage (AI-generated illustration).
-
+<p>
+<img src="images/08-z-axis-lift-exploded.png" alt="Z axis exploded view" width="800">
+</p>
+<p><em>Figure 9: Z-axis lift with stepper, lead screw, guide rods and carriage (AI-generated illustration).</em></p>
 The moving mass is the gripper assembly (assumed 0.35 kg) plus the heaviest object (0.212 kg). With 2 m/s² of upward acceleration the axial load is 6.64 N.
-
-The torque to raise a load on a screw depends on the lead angle lambda and friction angle phi:
-
+The torque to raise a load on a screw depends on the lead angle `lambda` and friction angle `phi`:
+```text
 lambda = atan(lead / (pi * d_mean)) = 20.0 deg
 phi    = atan(mu)                   = 11.3 deg (mu = 0.20)
 T_raise = F * (d_mean / 2) * tan(lambda + phi)
+```
 Result	Value
 Screw efficiency	60 %
 Torque needed to raise	14.1 N·mm
@@ -181,10 +185,9 @@ Self-locking	No
 Resolution (1/16 microstep)	400 steps per mm
 Steps for the full 100 mm stroke	40 000
 The motor is far stronger than needed. The important finding is that the screw is not self-locking: because the lead angle (20.0°) is larger than the friction angle (11.3°), the load can turn the screw backwards when the motor is off.
-
+---
 9. Step 6: Tolerances and Backlash
 3D printing is not precise, so I wrote the tolerances into the design instead of ignoring them.
-
 Item	Value
 Assumed print tolerance	±0.2 mm
 Sliding guide clearance	0.30 mm per side
@@ -192,21 +195,21 @@ Printed holes	Draw 0.20 mm larger than the real diameter (printed holes come out
 Assumed backlash per gear mesh	0.25 mm
 Worst-case jaw gap uncertainty	0.50 mm
 Equivalent pinion free play	1.19 degrees
-Backlash between rack and pinion
-
-Figure 10: Backlash is the small gap between the teeth of the pinion and the rack (AI-generated illustration).
-
+<p>
+<img src="images/12-backlash-detail.png" alt="Backlash between rack and pinion" width="800">
+</p>
+<p><em>Figure 10: Backlash is the small gap between the teeth of the pinion and the rack (AI-generated illustration).</em></p>
 Backlash does not reduce the grip force, because the servo keeps pushing the teeth together while holding an object. It only reduces how accurately I know the jaw gap when the jaws are open.
-
+---
 10. Step 7: Motion Planning Code
 The second script turns a pick-and-place plan into servo angles and stepper steps, and refuses commands that are outside the mechanical limits. It does not drive hardware.
-
 The jaw gap is converted to a pinion angle:
-
+```text
 gap = zero_gap + 2 * r * theta     ->     theta = (gap - zero_gap) / (2 * r)
+```
 For each object the plan is: open, go down, close, go up, go down, open, go up. When closing, I command the jaws to 1 mm narrower than the object, so the servo keeps pressing the pads against it.
-
 Output of the motion planner
+```text
 --- Steel cube 30 mm ---
 step command     target         value   time s
    1 open       40.0 mm       81.2 deg     0.68
@@ -246,49 +249,38 @@ Total cycle time = 15.15 s
 --- Limit test: 80 mm object (too wide) ---
 step command     target         value   time s
 Rejected: gap 90.0 mm needs 200.5 deg, outside 0.0-160.0
+```
 The last test is a boundary test. An 80 mm object would need a gap of 90 mm, which would require 200.5 degrees of rotation. The code rejects it before anything could move.
-
-Pick and place sequence
-
-Figure 11: The seven-step pick-and-place sequence (AI-generated illustration).
-
+<p>
+<img src="images/14-pick-and-place-sequence.png" alt="Pick and place sequence" width="800">
+</p>
+<p><em>Figure 11: The seven-step pick-and-place sequence (AI-generated illustration).</em></p>
+---
 11. Problems I Hit and How I Solved Them
 Each problem below was found while checking the design with the calculations.
-
 Problem 1: The first finger was too thin
 What happened: With a 6 mm finger, the stress was 29.0 MPa against an allowable 27 MPa, giving a factor of safety of 0.93.
-
 Fix: I made the finger 8 mm thick, which gives 16.3 MPa and a factor of safety of 1.66.
-
 Problem 2: Servo stall torque is not usable torque
 What happened: The datasheet number (0.981 N·m) is the stall torque. Designing with it would overestimate the force.
-
 Fix: I only used 50 % of it and included an 85 % efficiency, which gives 34.7 N per jaw.
-
 Problem 3: The grip is much stronger than needed
 What happened: The heaviest object needs about 4.2 N per jaw but the servo can push with 34.7 N. With no force sensor I cannot control this, so a fragile object could be crushed.
-
 Fix (for now): The jaws are commanded to only 1 mm narrower than the object, and I use TPU pads that deform slightly. Real force control needs a sensor, which is listed as a next step.
-
 Problem 4: The lead screw is not self-locking
 What happened: The calculation shows the load can back-drive the screw.
-
 Fix: Keep the stepper energized while holding position (holding torque is far above what is needed), and consider adding a brake or a screw with a smaller lead.
-
 Problem 5: Printed parts do not match the drawing
 What happened: FDM prints shrink holes and vary by about ±0.2 mm, which can make the racks bind.
-
 Fix: I added 0.30 mm clearance per side on the guides and made holes 0.20 mm oversized.
-
 Problem 6: Backlash makes the open gap uncertain
 What happened: Worst-case uncertainty is 0.50 mm.
-
 Fix: I left 5 mm of clearance per side when opening, so a 0.5 mm error cannot cause a collision. Always approaching a position from the same direction would reduce the error further.
-
-Engineering drawing of the gripper
-
-Figure 12: Three-view drawing of the revised gripper (AI-generated illustration; use real CAD for final dimensions).
-
+<p>
+<img src="images/02-gripper-engineering-drawing.png" alt="Engineering drawing of the gripper" width="800">
+</p>
+<p><em>Figure 12: Three-view drawing of the revised gripper (AI-generated illustration; use real CAD for final dimensions).</em></p>
+---
 12. Limitations
 Nothing has been built or physically tested. Material and friction values are typical assumptions and must be verified by testing.
 The finger stress is a hand calculation (simple cantilever), not a finite element analysis.
@@ -296,6 +288,7 @@ The load on the fingers is simplified to a single force at the tip.
 There are no sensors, so the gripper cannot detect an object, measure force or know its own position.
 Dynamic effects (vibration, impact when the jaws touch the object) are ignored.
 The images are conceptual illustrations. Small details such as screw count may differ from image to image.
+---
 13. Next Steps
 Model the parts in CAD and print the first prototype.
 Measure the real friction coefficient of the TPU pad against each object.
@@ -303,12 +296,15 @@ Weigh the gripper and replace the assumed 0.35 kg.
 Measure real backlash and compare it with the 0.25 mm assumption.
 Add a force sensor or motor current sensing to control the grip force.
 Port the motion sequence to a Raspberry Pi Pico.
+---
 14. How to Run the Code
 Both scripts use only the Python standard library.
-
+```bash
 python3 gripper_calc.py
 python3 motion_sequence.py
-Script 1: Design calculations (gripper_calc.py)
+```
+Script 1: Design calculations (`gripper_calc.py`)
+```python
 """
 Parallel Gripper - design calculations (pure Python, no external packages).
 All inputs are ASSUMED typical values. Change them in the INPUTS section.
@@ -454,7 +450,9 @@ def main():
 
 if __name__ == "__main__":
     main()
+```
 Output of the calculations
+```text
 ============================================================
 1. KINEMATICS - pinion angle to jaw opening
 ============================================================
@@ -511,7 +509,9 @@ Assumed FDM tolerance = +/-0.2 mm
 Backlash per mesh = 0.25 mm -> worst-case jaw opening uncertainty = 0.50 mm
 Equivalent pinion free play = 1.19 deg
 Sliding guide clearance = 0.30 mm per side; print holes 0.20 mm oversize
-Script 2: Motion planner (motion_sequence.py)
+```
+Script 2: Motion planner (`motion_sequence.py`)
+```python
 """
 Open / close + up / down motion planner for the parallel gripper.
 Pure Python. It does NOT drive hardware: it converts a pick-and-place
@@ -586,5 +586,7 @@ if __name__ == "__main__":
         run(build)
     except ValueError as e:
         print("Rejected:", e)
+```
+---
 Conclusion
 Starting from a simple idea, the calculations showed that the first finger design would have failed, that friction is not the limiting factor for these objects, and that the Z-axis screw needs holding current to stay in place. The Python scripts make every number repeatable: change an input, run the script again, and the whole report can be re-checked.
