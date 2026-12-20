@@ -6,7 +6,21 @@ Manufacturing method: 3D printing (PETG body, TPU pads)
 Language: Python 3 (standard library only, no installs needed)
 Status: Design and calculations completed. Physical prototype not built yet.
 This project documents how I designed a simple industrial-style parallel gripper that can open, close, move up and move down, and how I used Python to check that the design is strong enough before building anything.
-> **Honesty note:** Every number in this report comes from the Python scripts in this document and from typical (datasheet-style) material values that I assumed. Nothing here is a measurement from a physical test. The pictures are AI-generated conceptual illustrations of the design, not CAD output.
+> **Transparency note:** This report is a design study. I prepared it with the help of an AI assistant (Claude, by Anthropic), which helped me write the Python scripts, structure the calculations, draft the text and plan the illustrations. The images are AI-generated conceptual illustrations, not CAD output. Every number comes from the scripts in this document and from typical material values that I assumed. Nothing here is a measurement from a physical test, and no prototype has been built yet.
+
+## Key Results
+
+| Question | Result |
+| --- | --- |
+| Maximum jaw opening | about 73 mm |
+| Grip force per jaw | 34.7 N |
+| Does the steel cube (212 g) slip while lifting? | No, safety factor 16.7 with TPU pads |
+| First finger design (6 mm thick) | Fails, factor of safety 0.93 |
+| Revised finger (8 mm thick) | Passes, factor of safety 1.66 |
+| Rack and pinion teeth | Factor of safety 3.45 |
+| Z-axis motor margin | 14.2 times the needed torque |
+| Lead screw self-locking? | No, motor must hold position |
+| Backlash uncertainty of jaw gap | up to 0.5 mm |
 ---
 Contents
 Goal and Scope
@@ -55,18 +69,8 @@ Ball bearing 6201	32 mm outer diameter	about 37 g (typical value)
 <img src="images/05-Metal Objects and Technical Drawings.png" alt="The three test objects" width="800">
 </p>
 <p><em>Figure 2: The three test objects (AI-generated illustration).</em></p>
-<img src="images/14-Seven-Step Robotic Pick-and-Place Sequence.png" alt="14-Seven-Step Robotic Pick-and-Place Sequence" width="800">
-</p>
-<p><em>Seven-Step Robotic Pick-and-Place Sequence (AI-generated illustration).</em></p>
 ---
 3. Parts List
-
-<p>
-<img src="images/02-Monochrome Mechanical Gripper Blueprint.png" alt="02-Monochrome Mechanical Gripper Blueprint" width="800">
-</p>
-<p><em>Monochrome Mechanical Gripper Blueprint (AI-generated illustration).</em></p>
-
-
 Part	Role	Notes
 MG996R-class servo	Opens and closes the jaws	Stall torque about 10 kgf·cm at 6 V (typical datasheet value)
 Pinion gear	Drives both racks	Module 1.5, 16 teeth, 3D printed
@@ -102,7 +106,7 @@ r = m * z / 2 = 1.5 * 16 / 2 = 12 mm
 ```
 If the pinion turns by an angle `theta` (in radians), one rack moves `r * theta`, so the total change in jaw gap is `2 * r * theta`.
 <p>
-<img src="images/03-rack-pinion-detail-exploded.png" alt="Rack and pinion detail" width="800">
+<img src="images/03-Exploded Rack and Pinion Mechanism.png" alt="Rack and pinion detail" width="800">
 </p>
 <p><em>Figure 4: Rack and pinion drive, one pinion and two racks (AI-generated illustration).</em></p>
 The usable servo range of 160 degrees gives a maximum total jaw travel of 67.0 mm. With the 6 mm gap between the pads at zero angle, the maximum opening is about 73 mm, which is enough for all three test objects (largest is 32 mm).
@@ -145,6 +149,10 @@ Even the heaviest object has a large margin. I still chose TPU pads because the 
 <p><em>Figure 7: Finger with replaceable TPU pad (AI-generated illustration).</em></p>
 ---
 7. Step 4: Stress Analysis and Factor of Safety
+
+
+<<< at first My first estimate used a 6 mm thick finger. The calculation shows it would fail under the grip force the servo can produce. Making it 8 mm thick (a 33 % increase) reduced the stress by almost half, because stress depends on the thickness squared. But here is the calculations...>>
+
 Finger as a cantilever beam
 The finger is a beam fixed at the rack and loaded at the tip by the grip force. This is the worst case.
 ```text
@@ -260,9 +268,12 @@ Total cycle time = 15.15 s
 step command     target         value   time s
 Rejected: gap 90.0 mm needs 200.5 deg, outside 0.0-160.0
 ```
+
+The last test is a boundary test. ...
+
 The last test is a boundary test. An 80 mm object would need a gap of 90 mm, which would require 200.5 degrees of rotation. The code rejects it before anything could move.
 <p>
-<img src="images/14-pick-and-place-sequence.png" alt="Pick and place sequence" width="800">
+<img src="images/14-Seven-Step Robotic Pick-and-Place Sequence.png" alt="Pick and place sequence" width="800">
 </p>
 <p><em>Figure 11: The seven-step pick-and-place sequence (AI-generated illustration).</em></p>
 ---
@@ -278,7 +289,7 @@ Problem 3: The grip is much stronger than needed
 What happened: The heaviest object needs about 4.2 N per jaw but the servo can push with 34.7 N. With no force sensor I cannot control this, so a fragile object could be crushed.
 Fix (for now): The jaws are commanded to only 1 mm narrower than the object, and I use TPU pads that deform slightly. Real force control needs a sensor, which is listed as a next step.
 Problem 4: The lead screw is not self-locking
-What happened: The calculation shows the load can back-drive the screw.
+What happened: **What happened:** With a safety factor of 2 and TPU pads, the heaviest object needs only about 4.2 N per jaw, but the servo can push with 34.7 N. With no force sensor I cannot control this, so a fragile object could be crushed.
 Fix: Keep the stepper energized while holding position (holding torque is far above what is needed), and consider adding a brake or a screw with a smaller lead.
 Problem 5: Printed parts do not match the drawing
 What happened: FDM prints shrink holes and vary by about ±0.2 mm, which can make the racks bind.
@@ -287,7 +298,7 @@ Problem 6: Backlash makes the open gap uncertain
 What happened: Worst-case uncertainty is 0.50 mm.
 Fix: I left 5 mm of clearance per side when opening, so a 0.5 mm error cannot cause a collision. Always approaching a position from the same direction would reduce the error further.
 <p>
-<img src="images/02-gripper-engineering-drawing.png" alt="Engineering drawing of the gripper" width="800">
+<img src="images/02-Monochrome Mechanical Gripper Blueprint.png" alt="Engineering drawing of the gripper" width="800">
 </p>
 <p><em>Figure 12: Three-view drawing of the revised gripper (AI-generated illustration; use real CAD for final dimensions).</em></p>
 ---
@@ -397,7 +408,7 @@ def main():
         x_one = r * math.radians(deg)           # travel of ONE rack
         print(f"  angle {deg:3d} deg -> each jaw moves {x_one:5.1f} mm, total travel {2*x_one:5.1f} mm")
     print(f"Max total jaw travel = {2*r*math.radians(SERVO_RANGE_DEG):.1f} mm")
-
+    
     section("2. TORQUE AND GRIPPING FORCE")
     t_use = SERVO_STALL_TORQUE * SERVO_DERATE
     f_grip = t_use * ETA_RACK_PINION / (r / 1000.0)
