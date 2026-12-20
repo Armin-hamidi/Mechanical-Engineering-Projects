@@ -55,8 +55,18 @@ Ball bearing 6201	32 mm outer diameter	about 37 g (typical value)
 <img src="images/05-Metal Objects and Technical Drawings.png" alt="The three test objects" width="800">
 </p>
 <p><em>Figure 2: The three test objects (AI-generated illustration).</em></p>
+<img src="images/14-Seven-Step Robotic Pick-and-Place Sequence.png" alt="14-Seven-Step Robotic Pick-and-Place Sequence" width="800">
+</p>
+<p><em>Seven-Step Robotic Pick-and-Place Sequence (AI-generated illustration).</em></p>
 ---
 3. Parts List
+
+<p>
+<img src="images/02-Monochrome Mechanical Gripper Blueprint.png" alt="02-Monochrome Mechanical Gripper Blueprint" width="800">
+</p>
+<p><em>Monochrome Mechanical Gripper Blueprint (AI-generated illustration).</em></p>
+
+
 Part	Role	Notes
 MG996R-class servo	Opens and closes the jaws	Stall torque about 10 kgf·cm at 6 V (typical datasheet value)
 Pinion gear	Drives both racks	Module 1.5, 16 teeth, 3D printed
@@ -97,7 +107,7 @@ If the pinion turns by an angle `theta` (in radians), one rack moves `r * theta`
 <p><em>Figure 4: Rack and pinion drive, one pinion and two racks (AI-generated illustration).</em></p>
 The usable servo range of 160 degrees gives a maximum total jaw travel of 67.0 mm. With the 6 mm gap between the pads at zero angle, the maximum opening is about 73 mm, which is enough for all three test objects (largest is 32 mm).
 <p>
-<img src="images/03-Exploded Rack and Pinion Mechanism.png" alt="Jaws open and closed" width="800">
+<img src="images/13-Robotic Gripper Open and Closed Positions.png" alt="Jaws open and closed" width="800">
 </p>
 <p><em>Figure 5: Fully open and closed jaw positions (AI-generated illustration).</em></p>
 ---
