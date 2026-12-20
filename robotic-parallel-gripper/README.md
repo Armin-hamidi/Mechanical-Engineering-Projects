@@ -33,7 +33,7 @@ hold three different objects without slipping,
 stay inside the strength limits of 3D-printed plastic.
 I kept the first version deliberately simple: no sensors, no force control, no feedback loop. The mechanism is controlled open-loop.
 <p>
-<img src="images/09-full-assembly-isometric.png" alt="Full assembly of the parallel gripper on its Z axis" width="800">
+<img src="images/09-Benchtop Robotic Gripper Holding Cube.png" alt="Full assembly of the parallel gripper on its Z axis" width="800">
 </p>
 <p><em>Figure 1: Conceptual view of the complete gripper and Z-axis assembly (AI-generated illustration).</em></p>
 ---
@@ -52,7 +52,7 @@ Steel cube	30 mm edge	about 212 g
 Aluminium cylinder	25 mm diameter, 40 mm long	about 53 g
 Ball bearing 6201	32 mm outer diameter	about 37 g (typical value)
 <p>
-<img src="images/05-test-objects-drawing.png" alt="The three test objects" width="800">
+<img src="images/05-Metal Objects and Technical Drawings.png" alt="The three test objects" width="800">
 </p>
 <p><em>Figure 2: The three test objects (AI-generated illustration).</em></p>
 ---
@@ -70,17 +70,17 @@ Stepper driver (A4988 type)	Drives the stepper	1/16 microstepping
 Raspberry Pi Pico (or similar)	Future controller	Not used in this report
 6 V and 12 V power supplies	Servo and stepper	Separate supplies recommended
 <p>
-<img src="images/01-gripper-exploded-view.png" alt="Exploded view of the gripper" width="800">
+<img src="images/01-Exploded Mechanical Gripper Assembly Diagram.png" alt="Exploded view of the gripper" width="800">
 </p>
 <p><em>Figure 3: Exploded view of the gripper head (AI-generated illustration).</em></p>
 Planned electronics and test bench
 The electronics are simple because there are no sensors. A microcontroller sends an angle to the servo and step pulses to the stepper driver. The servo and the stepper use separate power supplies with a common ground, so the stepper does not cause voltage dips that reset the controller.
 <p>
-<img src="images/10-electronics-test-bench.png" alt="Planned electronics test bench" width="800">
+<img src="images/10-Desktop CNC Robotics Workbench.png" alt="Planned electronics test bench" width="800">
 </p>
 <p><em>Figure 3b: Planned test bench layout (AI-generated illustration).</em></p>
 <p>
-<img src="images/11-wiring-diagram.png" alt="Wiring diagram" width="800">
+<img src="images/11-Microcontroller Stepper and Servo Wiring Diagram.png" alt="Wiring diagram" width="800">
 </p>
 <p><em>Figure 3c: Conceptual wiring diagram (AI-generated illustration; check against the real datasheets before wiring anything).</em></p>
 ---
@@ -97,7 +97,7 @@ If the pinion turns by an angle `theta` (in radians), one rack moves `r * theta`
 <p><em>Figure 4: Rack and pinion drive, one pinion and two racks (AI-generated illustration).</em></p>
 The usable servo range of 160 degrees gives a maximum total jaw travel of 67.0 mm. With the 6 mm gap between the pads at zero angle, the maximum opening is about 73 mm, which is enough for all three test objects (largest is 32 mm).
 <p>
-<img src="images/13-open-close-positions.png" alt="Jaws open and closed" width="800">
+<img src="images/03-Exploded Rack and Pinion Mechanism.png" alt="Jaws open and closed" width="800">
 </p>
 <p><em>Figure 5: Fully open and closed jaw positions (AI-generated illustration).</em></p>
 ---
@@ -109,7 +109,7 @@ F_grip   = T_usable * efficiency / r = 0.490 * 0.85 / 0.012 = 34.7 N per jaw
 ```
 Because the pinion is balanced between two racks, both jaws push on the object with the same force.
 <p>
-<img src="images/06-free-body-grip-diagram.png" alt="Free body diagram of the grip" width="800">
+<img src="images/06-Technical Gripper Force Diagram.png" alt="Free body diagram of the grip" width="800">
 </p>
 <p><em>Figure 6: Forces on a gripped object (AI-generated conceptual illustration).</em></p>
 ---
@@ -130,7 +130,7 @@ Aluminium cylinder D25	53	33.3	66.6
 Ball bearing 6201	37	47.7	95.4
 Even the heaviest object has a large margin. I still chose TPU pads because the real friction coefficient of printed plastic on metal is uncertain, and a softer pad also protects the object surface.
 <p>
-<img src="images/04-finger-and-tpu-pad-drawing.png" alt="Finger with TPU pad" width="800">
+<img src="images/04-Exploded Orange Lever and Ribbed Pad Drawing.png" alt="Finger with TPU pad" width="800">
 </p>
 <p><em>Figure 7: Finger with replaceable TPU pad (AI-generated illustration).</em></p>
 ---
@@ -152,7 +152,7 @@ First design	6 mm	60.0 mm³	29.0 MPa	0.93	FAIL
 Revised design	8 mm	106.7 mm³	16.3 MPa	1.66	PASS
 The first finger I drew would have failed under the grip force the servo can produce. Making it 8 mm thick (a 33 % increase) reduced the stress by almost half, because stress depends on the thickness squared.
 <p>
-<img src="images/07-finger-bending-concept.png" alt="Finger bending stress concept" width="800">
+<img src="images/07-Engineering Beam Stress Comparison.png" alt="Finger bending stress concept" width="800">
 </p>
 <p><em>Figure 8: Conceptual comparison of the 6 mm and 8 mm finger (AI-generated illustration, not an FEA result).</em></p>
 Rack and pinion teeth
@@ -166,7 +166,7 @@ The teeth have more margin than the fingers. The Lewis form factor `Y = 0.296` i
 8. Step 5: The Z Axis
 The gripper head rides on two smooth rods and is moved by a T8 lead screw (8 mm of travel per revolution).
 <p>
-<img src="images/08-z-axis-lift-exploded.png" alt="Z axis exploded view" width="800">
+<img src="images/08-Exploded Z-Axis Mechanism Assembly.png" alt="Z axis exploded view" width="800">
 </p>
 <p><em>Figure 9: Z-axis lift with stepper, lead screw, guide rods and carriage (AI-generated illustration).</em></p>
 The moving mass is the gripper assembly (assumed 0.35 kg) plus the heaviest object (0.212 kg). With 2 m/s² of upward acceleration the axial load is 6.64 N.
@@ -196,7 +196,7 @@ Assumed backlash per gear mesh	0.25 mm
 Worst-case jaw gap uncertainty	0.50 mm
 Equivalent pinion free play	1.19 degrees
 <p>
-<img src="images/12-backlash-detail.png" alt="Backlash between rack and pinion" width="800">
+<img src="images/12-Precision Gear Tooth Clearance Diagram.png" alt="Backlash between rack and pinion" width="800">
 </p>
 <p><em>Figure 10: Backlash is the small gap between the teeth of the pinion and the rack (AI-generated illustration).</em></p>
 Backlash does not reduce the grip force, because the servo keeps pushing the teeth together while holding an object. It only reduces how accurately I know the jaw gap when the jaws are open.
